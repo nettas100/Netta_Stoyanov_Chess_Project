@@ -1,5 +1,9 @@
 #include "Board.h"
 #include "Rook.h"
+#include "Bishop.h"
+#include "Knight.h"
+#include "Queen.h"
+#include "Pawn.h"
 
 // בנאי שמאתחל לוח ריק ומאפס את המצביעים לשני המלכים
 Board::Board() : _whiteKing(nullptr), _blackKing(nullptr)
@@ -56,6 +60,38 @@ void Board::initBoard(std::string boardStr)
 		{
 			_grid[row][col] = new Rook(false, row, col);
 		}
+		else if (ch == 'N')
+		{
+			_grid[row][col] = new Knight(true, row, col);
+		}
+		else if (ch == 'n')
+		{
+			_grid[row][col] = new Knight(false, row, col);
+		}
+		else if (ch == 'B')
+		{
+			_grid[row][col] = new Bishop(true, row, col);
+		}
+		else if (ch == 'b')
+		{
+			_grid[row][col] = new Bishop(false, row, col);
+		}
+		else if (ch == 'Q')
+		{
+			_grid[row][col] = new Queen(true, row, col);
+		}
+		else if (ch == 'q')
+		{
+			_grid[row][col] = new Queen(false, row, col);
+		}
+		else if (ch == 'P')
+		{
+			_grid[row][col] = new Pawn(true, row, col);
+		}
+		else if (ch == 'p')
+		{
+			_grid[row][col] = new Pawn(false, row, col);
+		}
 		else if (ch == 'K')
 		{
 			_whiteKing = new King(true, row, col);
@@ -93,6 +129,13 @@ int Board::movePiece(int srcRow, int srcCol, int dstRow, int dstCol)
 	_grid[dstRow][dstCol] = movingPiece;
 	_grid[srcRow][srcCol] = nullptr;
 	movingPiece->setPosition(dstRow, dstCol);
+
+	// אם הכלי שזז הוא רגלי, מעדכנים שכבר ביצע מהלך ראשון
+	Pawn* pawn = dynamic_cast<Pawn*>(movingPiece);
+	if (pawn != nullptr)
+	{
+		pawn->setMoved();
+	}
 
 	// בדיקה האם המהלך גרם לשח על המלך של היריב
 	bool opponentColor = !movingPiece->getColor();
@@ -153,25 +196,17 @@ int Board::isMoveValid(int srcRow, int srcCol, int dstRow, int dstCol, bool turn
 	_grid[srcRow][srcCol] = srcPiece;
 	_grid[dstRow][dstCol] = dstPiece;
 	srcPiece->setPosition(srcRow, srcCol);
-
 	if (selfCheck)
-	{
 		return 4;
-	}
-
 	// (המהלך חוקי - מבצעים אותו ומחזירים 0 (רגיל) או 1 (שח ליריב
 	return movePiece(srcRow, srcCol, dstRow, dstCol);
 }
-
 // בודקת האם המלך בצבע הנתון מאוים על ידי אחד מכלי היריב
 bool Board::isCheck(bool color)
 {
 	King* targetKing = color ? _whiteKing : _blackKing;
 	if (targetKing == nullptr)
-	{
 		return false;
-	}
-
 	int kingRow = targetKing->getRow();
 	int kingCol = targetKing->getCol();
 
@@ -192,7 +227,6 @@ bool Board::isCheck(bool color)
 	}
 	return false;
 }
-
 // מחזירה מחרוזת המייצגת את הלוח להדפסה ברורה בקונסול
 std::string Board::getBoardString()
 {
